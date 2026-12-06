@@ -1,4 +1,5 @@
-// Filter på klassificering — döljer icke-matchande rader och meddelar via aria-live
+// Filter på klassificering — döljer icke-matchande rader och meddelar via aria-live.
+// Återställer filtret när en ankarlänk pekar på ett dolt område och låter Escape stänga PD-förklaringar.
 (function () {
   const buttons = document.querySelectorAll('.filter-btn');
   const body = document.body;
@@ -50,7 +51,52 @@
     b.addEventListener('click', () => applyFilter(b.dataset.f));
   });
 
-  // Initiera räknare
-  let initialTotal = document.querySelectorAll('.proc-tbl tbody tr').length;
-  if (status) status.textContent = 'Visar samtliga ' + initialTotal + ' processer.';
+  // Räknaren står redan i HTML-koden. Skriv bara om den om antalet skiljer sig,
+  // så att aria-live inte avbryter skärmläsaren vid sidladdning.
+  const initialTotal = document.querySelectorAll('.proc-tbl tbody tr').length;
+  const initialText = 'Visar samtliga ' + initialTotal + ' processer.';
+  if (status && status.textContent.trim() !== initialText) status.textContent = initialText;
+
+  // Ankarlänkar till ett område som filtret döljer: återställ filtret först,
+  // annars finns det inget att rulla till.
+  function revealTarget(hash, scroll) {
+    if (!hash || hash.length < 2 || !body.classList.contains('filter-active')) return;
+    let target = null;
+    try { target = document.getElementById(decodeURIComponent(hash.slice(1))); } catch (e) { return; }
+    if (!target) return;
+    const cat = target.closest('.cat');
+    if (cat && !cat.classList.contains('has-match')) {
+      applyFilter('all');
+      if (scroll) target.scrollIntoView();
+    }
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (a) revealTarget(a.getAttribute('href'), false);
+  });
+  window.addEventListener('hashchange', () => revealTarget(location.hash, true));
+
+  // PD-förklaringar: Escape stänger den synliga förklaringen utan att flytta fokus.
+  const pdSelector = '.pd-tag[aria-label]';
+  let hovered = null;
+  document.addEventListener('mouseover', e => {
+    const t = e.target.closest ? e.target.closest(pdSelector) : null;
+    if (t) hovered = t;
+  });
+  document.addEventListener('mouseout', e => {
+    const t = e.target.closest ? e.target.closest(pdSelector) : null;
+    if (t) {
+      t.classList.remove('is-dismissed');
+      if (hovered === t) hovered = null;
+    }
+  });
+  document.addEventListener('focusout', e => {
+    if (e.target.classList && e.target.classList.contains('pd-tag')) e.target.classList.remove('is-dismissed');
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const active = document.activeElement;
+    if (active && active.classList && active.classList.contains('pd-tag')) active.classList.add('is-dismissed');
+    if (hovered) hovered.classList.add('is-dismissed');
+  });
 })();

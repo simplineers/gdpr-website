@@ -35,7 +35,7 @@ resten av organisationens GRC-arbete.
 - **`gdpr-llm-audit-kravkarta.html`** — GDPR-funktionens audit-kravkarta för
   LLM-applikationsarkitektur; 24 moduler mappade mot risker, kontroller,
   loggningspunkter och artiklar.
-- **`verksamhetsprocesser-aktiebolag.html`** — referenskatalog över 160
+- **`verksamhetsprocesser-aktiebolag.html`** — referenskatalog över 161
   verksamhetsprocesser i svenska aktiebolag, fördelade på 13 områden och
   klassificerade som *allmänna*, *typiska*, *villkorade*, *bransch-/storleksberoende*
   eller *mognadsberoende*. ROPA-relevanta processer märks separat. Ankare för

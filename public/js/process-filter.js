@@ -1,5 +1,5 @@
 // Filter på klassificering — döljer icke-matchande rader och meddelar via aria-live.
-// Återställer filtret när en ankarlänk pekar på ett dolt område och låter Escape stänga PD-förklaringar.
+// Återställer filtret när en ankarlänk pekar på ett dolt område och låter Escape stänga PU-förklaringar.
 (function () {
   const buttons = document.querySelectorAll('.filter-btn');
   const body = document.body;
@@ -76,7 +76,7 @@
   });
   window.addEventListener('hashchange', () => revealTarget(location.hash, true));
 
-  // PD-förklaringar: Escape stänger den synliga förklaringen utan att flytta fokus.
+  // PU-förklaringar: Escape stänger den synliga förklaringen utan att flytta fokus.
   const pdSelector = '.pd-tag[aria-label]';
   let hovered = null;
   document.addEventListener('mouseover', e => {

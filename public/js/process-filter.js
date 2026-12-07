@@ -1,54 +1,89 @@
-// Filter på klassificering — döljer icke-matchande rader och meddelar via aria-live.
+// Filter på klassificering, personuppgifter (PU) och kravstatus — döljer icke-matchande rader och meddelar via aria-live.
 // Återställer filtret när en ankarlänk pekar på ett dolt område eller en dold process och låter Escape stänga PU-förklaringar.
 (function () {
   const buttons = document.querySelectorAll('.filter-btn');
+  const selects = document.querySelectorAll('.filter-sel select');
   const body = document.body;
   const status = document.getElementById('filter-status');
+  const state = { cls: 'all', pu: 'all', krav: 'all' };
 
-  const labels = {
-    all: 'samtliga processer',
-    allmaen: 'allmänna processer',
-    typisk: 'typiska processer',
-    villkorad: 'villkorade processer',
-    bransch: 'bransch- eller storleksberoende processer',
-    mognads: 'mognadsberoende processer'
+  const clsLabels = {
+    allmaen: 'allmänna',
+    typisk: 'typiska',
+    villkorad: 'villkorade',
+    bransch: 'bransch- eller storleksberoende',
+    mognads: 'mognadsberoende'
   };
+  const puLabels = { pu: 'med PU eller PU?', normalt: 'med PU', mojligt: 'med PU?', nej: 'utan PU' };
+  const kravLabels = { lagkrav: 'lagkrav', lagreglerad: 'lagreglerade', praxis: 'praxis' };
 
-  function applyFilter(f) {
-    buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f ? 'true' : 'false'));
+  function isActive() {
+    return state.cls !== 'all' || state.pu !== 'all' || state.krav !== 'all';
+  }
 
-    let total = 0;
-    if (f === 'all') {
-      body.classList.remove('filter-active');
-      document.querySelectorAll('.proc-tbl tbody tr').forEach(r => {
-        r.classList.remove('match');
-        total++;
-      });
-      document.querySelectorAll('.cat').forEach(c => c.classList.remove('has-match'));
-    } else {
-      body.classList.add('filter-active');
-      document.querySelectorAll('.cat').forEach(cat => {
-        let any = false;
-        cat.querySelectorAll('tbody tr').forEach(r => {
-          const m = r.dataset.cls === f;
-          r.classList.toggle('match', m);
-          if (m) { any = true; total++; }
-        });
-        cat.classList.toggle('has-match', any);
-      });
+  function matches(row) {
+    if (state.cls !== 'all' && row.dataset.cls !== state.cls) return false;
+    if (state.pu === 'pu') {
+      if (row.dataset.pu === 'nej') return false;
+    } else if (state.pu !== 'all' && row.dataset.pu !== state.pu) {
+      return false;
     }
+    if (state.krav !== 'all' && row.dataset.krav !== state.krav) return false;
+    return true;
+  }
+
+  function applyFilter() {
+    buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.f === state.cls ? 'true' : 'false'));
+    selects.forEach(s => {
+      s.value = state[s.dataset.dim];
+      s.classList.toggle('is-set', s.value !== 'all');
+    });
+
+    const active = isActive();
+    body.classList.toggle('filter-active', active);
+    let total = 0;
+    document.querySelectorAll('.cat').forEach(cat => {
+      let any = false;
+      cat.querySelectorAll('tbody tr').forEach(row => {
+        const m = !active || matches(row);
+        row.classList.toggle('match', active && m);
+        if (m) { any = true; total++; }
+      });
+      cat.classList.toggle('has-match', active && any);
+    });
 
     if (status) {
-      if (f === 'all') {
+      if (!active) {
         status.textContent = 'Visar samtliga ' + total + ' processer.';
       } else {
-        status.textContent = 'Visar ' + total + ' ' + (labels[f] || 'processer') + '.';
+        const parts = [];
+        if (state.cls !== 'all') parts.push(clsLabels[state.cls] || state.cls);
+        if (state.krav !== 'all') parts.push(kravLabels[state.krav] || state.krav);
+        if (state.pu !== 'all') parts.push(puLabels[state.pu] || state.pu);
+        status.textContent = 'Visar ' + total + ' ' + (total === 1 ? 'process' : 'processer') + ': ' + parts.join(', ') + '.';
       }
     }
   }
 
+  function resetFilters() {
+    state.cls = 'all';
+    state.pu = 'all';
+    state.krav = 'all';
+    applyFilter();
+  }
+
   buttons.forEach(b => {
-    b.addEventListener('click', () => applyFilter(b.dataset.f));
+    b.addEventListener('click', () => {
+      state.cls = b.dataset.f;
+      applyFilter();
+    });
+  });
+  selects.forEach(s => {
+    s.value = 'all';
+    s.addEventListener('change', () => {
+      state[s.dataset.dim] = s.value;
+      applyFilter();
+    });
   });
 
   // Räknaren står redan i HTML-koden. Skriv bara om den om antalet skiljer sig,
@@ -57,7 +92,7 @@
   const initialText = 'Visar samtliga ' + initialTotal + ' processer.';
   if (status && status.textContent.trim() !== initialText) status.textContent = initialText;
 
-  // Ankarlänkar till ett område som filtret döljer: återställ filtret först,
+  // Ankarlänkar till ett område eller en process som filtret döljer: återställ filtret först,
   // annars finns det inget att rulla till.
   function revealTarget(hash, scroll) {
     if (!hash || hash.length < 2 || !body.classList.contains('filter-active')) return;
@@ -69,7 +104,7 @@
     const cat = target.closest('.cat');
     const hidden = row ? !row.classList.contains('match') : (cat && !cat.classList.contains('has-match'));
     if (hidden) {
-      applyFilter('all');
+      resetFilters();
       if (scroll) target.scrollIntoView();
     }
   }

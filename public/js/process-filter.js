@@ -1,5 +1,5 @@
 // Filter på klassificering — döljer icke-matchande rader och meddelar via aria-live.
-// Återställer filtret när en ankarlänk pekar på ett dolt område och låter Escape stänga PU-förklaringar.
+// Återställer filtret när en ankarlänk pekar på ett dolt område eller en dold process och låter Escape stänga PU-förklaringar.
 (function () {
   const buttons = document.querySelectorAll('.filter-btn');
   const body = document.body;
@@ -64,8 +64,11 @@
     let target = null;
     try { target = document.getElementById(decodeURIComponent(hash.slice(1))); } catch (e) { return; }
     if (!target) return;
+    // Målet kan vara ett område eller en enskild process (rad med permanent ID).
+    const row = target.closest('tr');
     const cat = target.closest('.cat');
-    if (cat && !cat.classList.contains('has-match')) {
+    const hidden = row ? !row.classList.contains('match') : (cat && !cat.classList.contains('has-match'));
+    if (hidden) {
       applyFilter('all');
       if (scroll) target.scrollIntoView();
     }

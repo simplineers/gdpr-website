@@ -35,11 +35,17 @@ resten av organisationens GRC-arbete.
 - **`gdpr-llm-audit-kravkarta.html`** — GDPR-funktionens audit-kravkarta för
   LLM-applikationsarkitektur; 24 moduler mappade mot risker, kontroller,
   loggningspunkter och artiklar.
-- **`verksamhetsprocesser-aktiebolag.html`** — referenskatalog över 167
+- **`verksamhetsprocesser-aktiebolag.html`** — referenskatalog över 169
   verksamhetsprocesser i svenska aktiebolag, fördelade på 13 områden och
   klassificerade som *allmänna*, *typiska*, *villkorade*, *bransch-/storleksberoende*
-  eller *mognadsberoende*. ROPA-relevanta processer märks separat. Ankare för
-  processkartläggning, ROPA-arbete och internkontroll.
+  eller *mognadsberoende*. Varje process har ett permanent ID (till exempel
+  HR-07) som också är en länk, en kravstatus (*lagkrav*, *lagreglerad* eller
+  *praxis*) och en märkning för personuppgifter (PU normalt, PU? beroende på
+  genomförandet). Relationerna mellan processerna är typade (*Del av*,
+  *Omfattar*, *Se även*), och källorna har status (gäller, gäller delvis,
+  beslutad, förslag, vägledning, rättspraxis). Ankare för processkartläggning,
+  ROPA-arbete och internkontroll. Nya processer får nästa lediga nummer i sitt
+  område; ett ID återanvänds aldrig.
 - **`integritet.html`** — integritetsnotis.
 
 ## Teknik
@@ -52,7 +58,8 @@ resten av organisationens GRC-arbete.
   - `chips.js` — tangentbords- och skärmläsarstöd för artikelchips i Venn-diagrammet
   - `scroll-animations.js` — reveal-animation vid scroll (IntersectionObserver,
     respekterar `prefers-reduced-motion`) på metodsidan
-  - `process-filter.js` — klassificeringsfilter med `aria-live` på processkatalogen
+  - `process-filter.js` — filter på klassificering, personuppgifter och kravstatus
+    med `aria-live` på processkatalogen
 - Säkerhetshuvuden i `public/_headers`: stram CSP för skript och resurser
   (`default-src 'self'`, `script-src 'self'`, `object-src 'none'`,
   `frame-ancestors 'none'`), HSTS, `X-Frame-Options: DENY`,

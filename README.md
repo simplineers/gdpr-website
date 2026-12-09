@@ -41,7 +41,9 @@ resten av organisationens GRC-arbete.
   eller *mognadsberoende*. Varje process har ett permanent ID (till exempel
   HR-07) som också är en länk, en kravstatus (*lagkrav*, *lagreglerad* eller
   *praxis*) och en märkning för personuppgifter (PU normalt, PU? beroende på
-  genomförandet). Relationerna mellan processerna är typade (*Del av*,
+  genomförandet). Informationstillgångarna är grupperade i nio typer (grunddata,
+  transaktioner, ärenden, beslut, avtal, kommunikation, styrande, teknisk och
+  efterlevnad). Relationerna mellan processerna är typade (*Del av*,
   *Omfattar*, *Se även*), och källorna har status (gäller, gäller delvis,
   beslutad, förslag, vägledning, rättspraxis). Ankare för processkartläggning,
   ROPA-arbete och internkontroll. Nya processer får nästa lediga nummer i sitt
@@ -58,7 +60,7 @@ resten av organisationens GRC-arbete.
   - `chips.js` — tangentbords- och skärmläsarstöd för artikelchips i Venn-diagrammet
   - `scroll-animations.js` — reveal-animation vid scroll (IntersectionObserver,
     respekterar `prefers-reduced-motion`) på metodsidan
-  - `process-filter.js` — filter på klassificering, personuppgifter och kravstatus
+  - `process-filter.js` — filter på klassificering, personuppgifter, kravstatus och informationstyp
     med `aria-live` på processkatalogen
 - Säkerhetshuvuden i `public/_headers`: stram CSP för skript och resurser
   (`default-src 'self'`, `script-src 'self'`, `object-src 'none'`,

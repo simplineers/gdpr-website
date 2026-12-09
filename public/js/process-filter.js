@@ -1,11 +1,11 @@
-// Filter på klassificering, personuppgifter (PU) och kravstatus — döljer icke-matchande rader och meddelar via aria-live.
+// Filter på klassificering, personuppgifter (PU), kravstatus och informationstyp — döljer icke-matchande rader och meddelar via aria-live.
 // Återställer filtret när en ankarlänk pekar på ett dolt område eller en dold process och låter Escape stänga PU-förklaringar.
 (function () {
   const buttons = document.querySelectorAll('.filter-btn');
   const selects = document.querySelectorAll('.filter-sel select');
   const body = document.body;
   const status = document.getElementById('filter-status');
-  const state = { cls: 'all', pu: 'all', krav: 'all' };
+  const state = { cls: 'all', pu: 'all', krav: 'all', info: 'all' };
 
   const clsLabels = {
     allmaen: 'allmänna',
@@ -16,9 +16,20 @@
   };
   const puLabels = { pu: 'med PU eller PU?', normalt: 'med PU', mojligt: 'med PU?', nej: 'utan PU' };
   const kravLabels = { lagkrav: 'lagkrav', lagreglerad: 'lagreglerade', praxis: 'praxis' };
+  const infoLabels = {
+    grunddata: 'med grunddata',
+    transaktioner: 'med transaktioner',
+    arenden: 'med ärenden',
+    beslut: 'med beslut',
+    avtal: 'med avtal',
+    kommunikation: 'med kommunikation',
+    styrande: 'med styrande information',
+    teknisk: 'med teknisk information',
+    efterlevnad: 'med efterlevnadsinformation'
+  };
 
   function isActive() {
-    return state.cls !== 'all' || state.pu !== 'all' || state.krav !== 'all';
+    return state.cls !== 'all' || state.pu !== 'all' || state.krav !== 'all' || state.info !== 'all';
   }
 
   function matches(row) {
@@ -29,6 +40,7 @@
       return false;
     }
     if (state.krav !== 'all' && row.dataset.krav !== state.krav) return false;
+    if (state.info !== 'all' && (row.dataset.info || '').split(' ').indexOf(state.info) === -1) return false;
     return true;
   }
 
@@ -41,6 +53,9 @@
 
     const active = isActive();
     body.classList.toggle('filter-active', active);
+    // Markera den valda typen av informationstillgång i raderna.
+    if (state.info !== 'all') body.dataset.info = state.info;
+    else delete body.dataset.info;
     let total = 0;
     document.querySelectorAll('.cat').forEach(cat => {
       let any = false;
@@ -60,6 +75,7 @@
         if (state.cls !== 'all') parts.push(clsLabels[state.cls] || state.cls);
         if (state.krav !== 'all') parts.push(kravLabels[state.krav] || state.krav);
         if (state.pu !== 'all') parts.push(puLabels[state.pu] || state.pu);
+        if (state.info !== 'all') parts.push(infoLabels[state.info] || state.info);
         status.textContent = 'Visar ' + total + ' ' + (total === 1 ? 'process' : 'processer') + ': ' + parts.join(', ') + '.';
       }
     }
@@ -69,6 +85,7 @@
     state.cls = 'all';
     state.pu = 'all';
     state.krav = 'all';
+    state.info = 'all';
     applyFilter();
   }
 
